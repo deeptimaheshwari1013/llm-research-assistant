@@ -1,18 +1,25 @@
 
 from pypdf import PdfReader
+from pathlib import Path
 
 
-def extract_text(pdf_path):
+def extract_document(pdf_path):
 
     reader = PdfReader(pdf_path)
 
-    extracted_text = ""
+    document = {
+        "filename": Path(pdf_path).name,
+        "total_pages": len(reader.pages),
+        "pages": []
+    }
 
-    for page_number, page in enumerate(reader.pages):
+    for page_number, page in enumerate(reader.pages, start=1):
 
         text = page.extract_text()
 
-        if text:
-            extracted_text += text + "\n"
+        document["pages"].append({
+            "page_number": page_number,
+            "text": text.strip() if text else ""
+        })
 
-    return extracted_text
+    return document
